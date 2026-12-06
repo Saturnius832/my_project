@@ -46,8 +46,7 @@ public:
     {
         if (other.capacity_ > 0)
         {
-            std::unique_ptr<T[]> newData(
-                new T[other.capacity_]);
+            std::unique_ptr<T[]> newData(new T[other.capacity_]);
 
             for (int i = 0; i < other.size_; i++)
                 newData[i] = other.data_[i];
@@ -150,6 +149,200 @@ public:
     {
         pushBack(value);
         return *this;
+    }
+
+    DynamicArray operator+(const T& value) const
+    {
+        DynamicArray result(*this);
+        result.pushBack(value);
+        return result;
+    }
+
+    DynamicArray operator+(const DynamicArray& other) const
+    {
+        DynamicArray result(*this);
+        result += other;
+        return result;
+    }
+
+    DynamicArray& operator+=(const DynamicArray& other)
+    {
+        if (this == &other)
+        {
+            DynamicArray temp(other);
+
+            for (int i = 0; i < temp.size_; i++)
+                pushBack(temp.data_[i]);
+        }
+        else
+        {
+            for (int i = 0; i < other.size_; i++)
+                pushBack(other.data_[i]);
+        }
+
+        return *this;
+    }
+
+    bool operator==(const DynamicArray& other) const
+    {
+        if (size_ != other.size_)
+            return false;
+
+        for (int i = 0; i < size_; i++)
+        {
+            if (!(data_[i] == other.data_[i]))
+                return false;
+        }
+
+        return true;
+    }
+
+    bool operator!=(const DynamicArray& other) const
+    {
+        return !(*this == other);
+    }
+
+    int find(const T& value) const
+    {
+        for (int i = 0; i < size_; i++)
+        {
+            if (data_[i] == value)
+                return i;
+        }
+
+        return -1;
+    }
+
+    void insert(int index, const T& value)
+    {
+        if (index < 0 || index > size_)
+            throw std::out_of_range("Некорректный индекс");
+
+        T temp(value);
+
+        if (size_ == capacity_)
+            changeCapacity(getExpandedCapacity());
+
+        for (int i = size_; i > index; i--)
+            data_[i] = data_[i - 1];
+
+        data_[index] = temp;
+        size_++;
+    }
+
+    void removeAt(int index)
+    {
+        if (index < 0 || index >= size_)
+            throw std::out_of_range("Некорректный индекс");
+
+        for (int i = index; i < size_ - 1; i++)
+            data_[i] = data_[i + 1];
+
+        size_--;
+        shrinkIfNeeded();
+    }
+
+    bool remove(const T& value)
+    {
+        int index = find(value);
+
+        if (index == -1)
+            return false;
+
+        removeAt(index);
+        return true;
+    }
+
+    int removeAll(const T& value)
+    {
+        int removed = 0;
+        int newSize = 0;
+
+        for (int i = 0; i < size_; i++)
+        {
+            if (data_[i] == value)
+            {
+                removed++;
+            }
+            else
+            {
+                data_[newSize] = data_[i];
+                newSize++;
+            }
+        }
+
+        size_ = newSize;
+        shrinkIfNeeded();
+
+        return removed;
+    }
+
+    bool getMin(T& result) const
+    {
+        if (size_ == 0)
+            return false;
+
+        result = data_[0];
+
+        for (int i = 1; i < size_; i++)
+        {
+            if (data_[i] < result)
+                result = data_[i];
+        }
+
+        return true;
+    }
+
+    bool getMax(T& result) const
+    {
+        if (size_ == 0)
+            return false;
+
+        result = data_[0];
+
+        for (int i = 1; i < size_; i++)
+        {
+            if (data_[i] > result)
+                result = data_[i];
+        }
+
+        return true;
+    }
+
+    void sort()
+    {
+        if (size_ > 1)
+            std::sort(begin(), end());
+    }
+
+    iterator begin()
+    {
+        return data_;
+    }
+
+    const_iterator begin() const
+    {
+        return data_;
+    }
+
+    const_iterator cbegin() const
+    {
+        return data_;
+    }
+
+    iterator end()
+    {
+        return data_ ? data_ + size_ : nullptr;
+    }
+
+    const_iterator end() const
+    {
+        return data_ ? data_ + size_ : nullptr;
+    }
+
+    const_iterator cend() const
+    {
+        return data_ ? data_ + size_ : nullptr;
     }
 
     friend std::ostream& operator<<(
