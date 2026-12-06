@@ -345,6 +345,46 @@ public:
         return data_ ? data_ + size_ : nullptr;
     }
 
+    iterator insert(iterator position, const T& value)
+    {
+        int index = getPositionIndex(position, true);
+
+        insert(index, value);
+
+        return data_ + index;
+    }
+
+    iterator erase(iterator position)
+    {
+        int index = getPositionIndex(position, false);
+
+        removeAt(index);
+
+        if (index < size_)
+            return data_ + index;
+
+        return end();
+    }
+
+    iterator erase(iterator first, iterator last)
+    {
+        int firstIndex = getPositionIndex(first, true);
+        int lastIndex = getPositionIndex(last, true);
+
+        if (firstIndex > lastIndex)
+            throw std::invalid_argument("Некорректный диапазон");
+
+        int count = lastIndex - firstIndex;
+
+        for (int i = 0; i < count; i++)
+            removeAt(firstIndex);
+
+        if (firstIndex < size_)
+            return data_ + firstIndex;
+
+        return end();
+    }
+
     friend std::ostream& operator<<(
         std::ostream& out, const DynamicArray& array)
     {
@@ -385,6 +425,20 @@ private:
     T* data_;
     int size_;
     int capacity_;
+
+    int getPositionIndex(iterator position, bool allowEnd) const
+    {
+        if (position == end() && allowEnd)
+            return size_;
+
+        for (int i = 0; i < size_; i++)
+        {
+            if (position == data_ + i)
+                return i;
+        }
+
+        throw std::out_of_range("Некорректный итератор");
+    }
 
     int getExpandedCapacity() const
     {

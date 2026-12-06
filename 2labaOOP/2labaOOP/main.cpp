@@ -1,5 +1,8 @@
 #include <iostream>
 #include <clocale>
+#include <sstream>
+#include <string>
+#include <utility>
 #include "DynamicArray.h"
 
 using namespace std;
@@ -8,91 +11,111 @@ int main()
 {
     setlocale(LC_ALL, "Rus");
 
-    DynamicArray<int> numbers;
+    try
+    {
+        DynamicArray<int> numbers;
 
-    cout << " ÑÎÇÄÀÍÈÅ ÄÈÍÀÌÈ×ÅÑÊÎÃÎ ÌÀÑÑÈÂÀ " << endl;
+        cout << " ÑÎÇÄÀÍÈÅ ÄÈÍÀÌÈ×ÅÑÊÎÃÎ ÌÀÑÑÈÂÀ " << endl;
 
-    numbers += 10;
-    numbers += 5;
-    numbers += 30;
-    numbers += 15;
-    numbers += 5;
+        numbers += 10;
+        numbers += 5;
+        numbers += 30;
+        numbers += 15;
+        numbers += 5;
 
-    cout << "Èñõîäíûé ìàññèâ: " << numbers << endl;
+        cout << "Èñõîäíûé ìàññèâ: " << numbers << endl;
+        cout << "Êîëè÷åñòâî ýëåìåíòîâ: " << numbers.getSize() << endl;
+        cout << "Âìåñòèìîñòü ìàññèâà: " << numbers.getCapacity() << endl;
 
-    cout << "\n ÄÎÁÀÂËÅÍÈÅ ÝËÅÌÅÍÒÀ ÏÎ ÈÍÄÅÊÑÓ " << endl;
+        cout << "\n ÑÎÐÒÈÐÎÂÊÀ ÌÀÑÑÈÂÀ " << endl;
 
-    numbers.insert(2, 100);
-    cout << "Ïîñëå äîáàâëåíèÿ: " << numbers << endl;
+        numbers.sort();
+        cout << "Îòñîðòèðîâàííûé ìàññèâ: " << numbers << endl;
 
-    cout << "\n ÏÎÈÑÊ ÝËÅÌÅÍÒÀ " << endl;
+        cout << "\n ÐÀÁÎÒÀ Ñ ÈÒÅÐÀÒÎÐÀÌÈ " << endl;
 
-    int index = numbers.find(30);
+        cout << "Ýëåìåíòû ìàññèâà: ";
 
-    if (index != -1)
-        cout << "Ýëåìåíò íàéäåí. Èíäåêñ: " << index << endl;
-    else
-        cout << "Ýëåìåíò íå íàéäåí" << endl;
+        for (auto it = numbers.begin(); it != numbers.end(); ++it)
+            cout << *it << " ";
 
-    cout << "\n ÓÄÀËÅÍÈÅ ÝËÅÌÅÍÒÀ " << endl;
+        cout << endl;
 
-    numbers.removeAt(2);
-    cout << "Ïîñëå óäàëåíèÿ ïî èíäåêñó: " << numbers << endl;
+        cout << "\n ÂÑÒÀÂÊÀ ×ÅÐÅÇ ÈÒÅÐÀÒÎÐ " << endl;
 
-    numbers.remove(15);
-    cout << "Ïîñëå óäàëåíèÿ çíà÷åíèÿ 15: " << numbers << endl;
+        numbers.insert(numbers.begin() + 1, 100);
+        cout << "Ïîñëå âñòàâêè: " << numbers << endl;
 
-    cout << "\n ÌÈÍÈÌÀËÜÍÛÉ È ÌÀÊÑÈÌÀËÜÍÛÉ ÝËÅÌÅÍÒÛ " << endl;
+        cout << "\n ÓÄÀËÅÍÈÅ ×ÅÐÅÇ ÈÒÅÐÀÒÎÐ " << endl;
 
-    int minValue;
-    int maxValue;
+        numbers.erase(numbers.begin() + 1);
+        cout << "Ïîñëå óäàëåíèÿ: " << numbers << endl;
 
-    if (numbers.getMin(minValue))
-        cout << "Ìèíèìóì: " << minValue << endl;
+        cout << "\n ÓÄÀËÅÍÈÅ ÄÈÀÏÀÇÎÍÀ " << endl;
 
-    if (numbers.getMax(maxValue))
-        cout << "Ìàêñèìóì: " << maxValue << endl;
+        numbers.erase(numbers.begin(), numbers.begin() + 2);
+        cout << "Ïîñëå óäàëåíèÿ äèàïàçîíà: " << numbers << endl;
 
-    cout << "\n ÑÎÐÒÈÐÎÂÊÀ " << endl;
+        cout << "\n ÊÎÏÈÐÎÂÀÍÈÅ ÌÀÑÑÈÂÀ " << endl;
 
-    numbers.sort();
-    cout << "Îòñîðòèðîâàííûé ìàññèâ: " << numbers << endl;
+        DynamicArray<int> copy(numbers);
 
-    cout << "\n ÊÎÏÈÐÎÂÀÍÈÅ È ÑÐÀÂÍÅÍÈÅ " << endl;
+        cout << "Êîïèÿ: " << copy << endl;
+        cout << "Ìàññèâû ðàâíû: "
+            << (numbers == copy ? "Äà" : "Íåò") << endl;
 
-    DynamicArray<int> copy(numbers);
+        cout << "\n ÎÁÌÅÍ ÌÀÑÑÈÂÎÂ " << endl;
 
-    cout << "Êîïèÿ ìàññèâà: " << copy << endl;
-    cout << "Ìàññèâû ðàâíû: " << (numbers == copy ? "Äà" : "Íåò") << endl;
+        DynamicArray<int> second;
+        second += 100;
+        second += 200;
 
-    copy += 50;
+        numbers.swap(second);
 
-    cout << "Ïîñëå èçìåíåíèÿ êîïèè: " << copy << endl;
-    cout << "Ìàññèâû ðàâíû: " << (numbers != copy ? "Íåò" : "Äà") << endl;
+        cout << "Ïåðâûé ìàññèâ: " << numbers << endl;
+        cout << "Âòîðîé ìàññèâ: " << second << endl;
 
-    cout << "\n ÎÁÚÅÄÈÍÅÍÈÅ ÌÀÑÑÈÂÎÂ " << endl;
+        cout << "\n ÊÎÍÑÒÐÓÊÒÎÐ ÏÅÐÅÌÅÙÅÍÈß " << endl;
 
-    DynamicArray<int> extra;
-    extra += 200;
-    extra += 300;
+        DynamicArray<int> moved(std::move(second));
 
-    DynamicArray<int> combined = numbers + extra;
+        cout << "Ïåðåìåùåííûé ìàññèâ: " << moved << endl;
+        cout << "Ðàçìåð èñõîäíîãî ìàññèâà: "
+            << second.getSize() << endl;
 
-    cout << "Ïåðâûé ìàññèâ: " << numbers << endl;
-    cout << "Âòîðîé ìàññèâ: " << extra << endl;
-    cout << "Îáúåäèíåííûé ìàññèâ: " << combined << endl;
+        cout << "\n ÊÎÍÑÒÐÓÊÒÎÐ ÈÇ ÎÁÛ×ÍÎÃÎ ÌÀÑÑÈÂÀ " << endl;
 
-    cout << "\n ÓÄÀËÅÍÈÅ ÂÑÅÕ ÎÄÈÍÀÊÎÂÛÕ ÝËÅÌÅÍÒÎÂ " << endl;
+        int values[] = { 7, 14, 21, 28 };
 
-    numbers += 5;
-    numbers += 5;
+        DynamicArray<int> fromArray(values, 4);
 
-    cout << "Äî óäàëåíèÿ: " << numbers << endl;
+        cout << "Ñîçäàííûé ìàññèâ: " << fromArray << endl;
 
-    int removed = numbers.removeAll(5);
+        cout << "\n ÂÂÎÄ ÌÀÑÑÈÂÀ " << endl;
 
-    cout << "Óäàëåíî ýëåìåíòîâ: " << removed << endl;
-    cout << "Ïîñëå óäàëåíèÿ: " << numbers << endl;
+        DynamicArray<int> inputArray;
+        istringstream input("3 10 20 30");
+
+        input >> inputArray;
+
+        cout << "Ââåäåííûé ìàññèâ: " << inputArray << endl;
+
+        cout << "\n ÐÀÁÎÒÀ Ñ ÄÐÓÃÈÌ ÒÈÏÎÌ ÄÀÍÍÛÕ " << endl;
+
+        DynamicArray<string> words;
+
+        words += "Hello";
+        words += "World";
+        words += "C++";
+
+        cout << "Ñòðîêîâûé ìàññèâ: " << words << endl;
+
+        cout << "\n ÏÐÎÃÐÀÌÌÀ ÇÀÂÅÐØÅÍÀ " << endl;
+    }
+    catch (const exception& error)
+    {
+        cout << "Îøèáêà: " << error.what() << endl;
+    }
 
     return 0;
 }
