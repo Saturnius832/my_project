@@ -1,5 +1,4 @@
 // Реализация шаблонного класса DynamicArray
-
 template <class T>
 DynamicArray<T>::DynamicArray()
     : data_(nullptr), size_(0), capacity_(0)
@@ -217,10 +216,10 @@ int DynamicArray<T>::find(const T& value) const
 }
 
 template <class T>
-void DynamicArray<T>::insert(int index, const T& value)
+bool DynamicArray<T>::insert(int index, const T& value)
 {
     if (index < 0 || index > size_)
-        throw std::out_of_range("Некорректный индекс");
+        return false;
 
     T temp(value);
 
@@ -232,19 +231,23 @@ void DynamicArray<T>::insert(int index, const T& value)
 
     data_[index] = temp;
     size_++;
+
+    return true;
 }
 
 template <class T>
-void DynamicArray<T>::removeAt(int index)
+bool DynamicArray<T>::removeAt(int index)
 {
     if (index < 0 || index >= size_)
-        throw std::out_of_range("Некорректный индекс");
+        return false;
 
     for (int i = index; i < size_ - 1; i++)
         data_[i] = data_[i + 1];
 
     size_--;
     shrinkIfNeeded();
+
+    return true;
 }
 
 template <class T>

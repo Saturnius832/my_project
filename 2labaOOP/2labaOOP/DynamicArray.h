@@ -47,8 +47,8 @@ public:
 
     int find(const T& value) const;
 
-    void insert(int index, const T& value);
-    void removeAt(int index);
+    bool insert(int index, const T& value);
+    bool removeAt(int index);
     bool remove(const T& value);
     int removeAll(const T& value);
 
