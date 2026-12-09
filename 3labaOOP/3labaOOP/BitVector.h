@@ -8,6 +8,30 @@
 class BitVector
 {
 public:
+    class BitReference
+    {
+    public:
+        BitReference(unsigned char* byte, unsigned char mask);
+
+        operator bool() const;
+
+        BitReference& operator=(bool value);
+        BitReference& operator=(const BitReference& other);
+
+        BitReference& operator|=(bool value);
+        BitReference& operator&=(bool value);
+        BitReference& operator^=(bool value);
+
+        bool operator~() const;
+
+        bool operator==(bool value) const;
+        bool operator!=(bool value) const;
+
+    private:
+        unsigned char* byte_;
+        unsigned char mask_;
+    };
+
     BitVector();
     BitVector(std::size_t size, bool value = false);
     BitVector(const char* bits);
@@ -30,6 +54,25 @@ public:
     void setAll(bool value);
 
     bool getBit(std::size_t index) const;
+
+    BitReference operator[](std::size_t index);
+    bool operator[](std::size_t index) const;
+
+    BitVector& operator&=(const BitVector& other);
+    BitVector& operator|=(const BitVector& other);
+    BitVector& operator^=(const BitVector& other);
+
+    BitVector operator&(const BitVector& other) const;
+    BitVector operator|(const BitVector& other) const;
+    BitVector operator^(const BitVector& other) const;
+
+    BitVector operator~() const;
+
+    BitVector& operator<<=(std::size_t shift);
+    BitVector& operator>>=(std::size_t shift);
+
+    BitVector operator<<(std::size_t shift) const;
+    BitVector operator>>(std::size_t shift) const;
 
 private:
     unsigned char* data_;

@@ -226,3 +226,230 @@ void BitVector::swap(BitVector& other)
     std::swap(data_, other.data_);
     std::swap(bitCount_, other.bitCount_);
 }
+
+// Реализация BitReference
+
+BitVector::BitReference::BitReference(
+    unsigned char* byte, unsigned char mask)
+    : byte_(byte), mask_(mask)
+{
+}
+
+BitVector::BitReference::operator bool() const
+{
+    return (*byte_ & mask_) != 0;
+}
+
+BitVector::BitReference&
+BitVector::BitReference::operator=(bool value)
+{
+    if (value)
+        *byte_ |= mask_;
+    else
+        *byte_ &= static_cast<unsigned char>(~mask_);
+
+    return *this;
+}
+
+BitVector::BitReference&
+BitVector::BitReference::operator=(const BitReference& other)
+{
+    return *this = static_cast<bool>(other);
+}
+
+BitVector::BitReference&
+BitVector::BitReference::operator|=(bool value)
+{
+    if (value)
+        *byte_ |= mask_;
+
+    return *this;
+}
+
+BitVector::BitReference&
+BitVector::BitReference::operator&=(bool value)
+{
+    if (!value)
+        *byte_ &= static_cast<unsigned char>(~mask_);
+
+    return *this;
+}
+
+BitVector::BitReference&
+BitVector::BitReference::operator^=(bool value)
+{
+    if (value)
+        *byte_ ^= mask_;
+
+    return *this;
+}
+
+bool BitVector::BitReference::operator~() const
+{
+    return !static_cast<bool>(*this);
+}
+
+bool BitVector::BitReference::operator==(bool value) const
+{
+    return static_cast<bool>(*this) == value;
+}
+
+bool BitVector::BitReference::operator!=(bool value) const
+{
+    return static_cast<bool>(*this) != value;
+}
+
+
+// Оператор []
+
+BitVector::BitReference
+BitVector::operator[](std::size_t index)
+{
+    checkIndex(index);
+
+    std::size_t byteIndex = index / 8;
+
+    unsigned char mask =
+        static_cast<unsigned char>(1u << (index % 8));
+
+    return BitReference(&data_[byteIndex], mask);
+}
+
+bool BitVector::operator[](std::size_t index) const
+{
+    return getBit(index);
+}
+
+
+// Побитовое умножение
+
+BitVector& BitVector::operator&=(const BitVector& other)
+{
+    checkSize(other);
+
+    for (std::size_t i = 0; i < getByteCount(); i++)
+        data_[i] &= other.data_[i];
+
+    return *this;
+}
+
+BitVector BitVector::operator&(const BitVector& other) const
+{
+    BitVector result(*this);
+    result &= other;
+
+    return result;
+}
+
+
+// Побитовое сложение
+
+BitVector& BitVector::operator|=(const BitVector& other)
+{
+    checkSize(other);
+
+    for (std::size_t i = 0; i < getByteCount(); i++)
+        data_[i] |= other.data_[i];
+
+    clearUnusedBits();
+
+    return *this;
+}
+
+BitVector BitVector::operator|(const BitVector& other) const
+{
+    BitVector result(*this);
+    result |= other;
+
+    return result;
+}
+
+
+// Исключающее ИЛИ
+
+BitVector& BitVector::operator^=(const BitVector& other)
+{
+    checkSize(other);
+
+    for (std::size_t i = 0; i < getByteCount(); i++)
+        data_[i] ^= other.data_[i];
+
+    clearUnusedBits();
+
+    return *this;
+}
+
+BitVector BitVector::operator^(const BitVector& other) const
+{
+    BitVector result(*this);
+    result ^= other;
+
+    return result;
+}
+
+
+// Инверсия вектора
+
+BitVector BitVector::operator~() const
+{
+    BitVector result(*this);
+    result.flip();
+
+    return result;
+}
+
+
+// Сдвиг влево
+
+BitVector& BitVector::operator<<=(std::size_t shift)
+{
+    if (shift >= bitCount_)
+    {
+        setAll(false);
+        return *this;
+    }
+
+    for (std::size_t i = bitCount_; i-- > shift;)
+        setBitUnchecked(i, getBitUnchecked(i - shift));
+
+    for (std::size_t i = 0; i < shift; i++)
+        setBitUnchecked(i, false);
+
+    return *this;
+}
+
+BitVector BitVector::operator<<(std::size_t shift) const
+{
+    BitVector result(*this);
+    result <<= shift;
+
+    return result;
+}
+
+
+// Сдвиг вправо
+
+BitVector& BitVector::operator>>=(std::size_t shift)
+{
+    if (shift >= bitCount_)
+    {
+        setAll(false);
+        return *this;
+    }
+
+    for (std::size_t i = 0; i + shift < bitCount_; i++)
+        setBitUnchecked(i, getBitUnchecked(i + shift));
+
+    for (std::size_t i = bitCount_ - shift; i < bitCount_; i++)
+        setBitUnchecked(i, false);
+
+    return *this;
+}
+
+BitVector BitVector::operator>>(std::size_t shift) const
+{
+    BitVector result(*this);
+    result >>= shift;
+
+    return result;
+}
