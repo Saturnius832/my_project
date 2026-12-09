@@ -4,7 +4,7 @@
 #include <cstring>
 #include <stdexcept>
 #include <algorithm>
-
+#include <string>
 
 // Конструкторы
 
@@ -452,4 +452,39 @@ BitVector BitVector::operator>>(std::size_t shift) const
     result >>= shift;
 
     return result;
+}
+
+
+// Потоковый вывод
+
+std::ostream& operator<<(std::ostream& out,
+    const BitVector& vector)
+{
+    for (std::size_t i = 0; i < vector.bitCount_; i++)
+        out << (vector.getBitUnchecked(i) ? '1' : '0');
+
+    return out;
+}
+
+
+// Потоковый ввод
+
+std::istream& operator>>(std::istream& in, BitVector& vector)
+{
+    std::string bits;
+
+    if (!(in >> bits))
+        return in;
+
+    try
+    {
+        BitVector temp(bits.c_str());
+        vector.swap(temp);
+    }
+    catch (const std::invalid_argument&)
+    {
+        in.setstate(std::ios::failbit);
+    }
+
+    return in;
 }

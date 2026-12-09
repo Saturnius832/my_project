@@ -73,6 +73,11 @@ public:
 
     BitVector operator<<(std::size_t shift) const;
     BitVector operator>>(std::size_t shift) const;
+    friend std::ostream& operator<<(std::ostream& out,
+        const BitVector& vector);
+
+    friend std::istream& operator>>(std::istream& in,
+        BitVector& vector);
 
 private:
     unsigned char* data_;
