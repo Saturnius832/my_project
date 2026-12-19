@@ -14,6 +14,70 @@ private:
     std::size_t size_;
 
 public:
+
+    class ConstIterator;
+
+    class Iterator {
+    private:
+        ListNode<T>* node_;
+
+    public:
+        Iterator(ListNode<T>* node = nullptr) : node_(node) {}
+
+        T& operator*() {
+            return node_->data_;
+        }
+
+        Iterator& operator++() {
+            node_ = node_->next_;
+            return *this;
+        }
+
+        bool operator==(const Iterator& other) const {
+            return node_ == other.node_;
+        }
+
+        bool operator!=(const Iterator& other) const {
+            return node_ != other.node_;
+        }
+
+        friend class LinkedList<T>;
+        friend class ConstIterator;
+    };
+
+    class ConstIterator {
+    private:
+        const ListNode<T>* node_;
+
+    public:
+        ConstIterator(const ListNode<T>* node = nullptr)
+            : node_(node) {
+        }
+
+        ConstIterator(const Iterator& other)
+            : node_(other.node_) {
+        }
+
+        const T& operator*() const {
+            return node_->data_;
+        }
+
+        ConstIterator& operator++() {
+            node_ = node_->next_;
+            return *this;
+        }
+
+        bool operator==(const ConstIterator& other) const {
+            return node_ == other.node_;
+        }
+
+        bool operator!=(const ConstIterator& other) const {
+            return node_ != other.node_;
+        }
+
+        friend class LinkedList<T>;
+    };
+
     LinkedList() : head_(nullptr), size_(0) {}
 
     LinkedList(const T* array, std::size_t size)
@@ -36,11 +100,10 @@ public:
     LinkedList(const LinkedList& other)
         : head_(nullptr), size_(0) {
         try {
-            ListNode<T>* current = other.head_;
-
-            while (current != nullptr) {
+            for (ListNode<T>* current = other.head_;
+                current != nullptr;
+                current = current->next_) {
                 pushBack(current->data_);
-                current = current->next_;
             }
         }
         catch (...) {
@@ -84,6 +147,30 @@ public:
 
     bool isEmpty() const {
         return size_ == 0;
+    }
+
+    Iterator begin() {
+        return Iterator(head_);
+    }
+
+    Iterator end() {
+        return Iterator(nullptr);
+    }
+
+    ConstIterator begin() const {
+        return ConstIterator(head_);
+    }
+
+    ConstIterator end() const {
+        return ConstIterator(nullptr);
+    }
+
+    ConstIterator cbegin() const {
+        return ConstIterator(head_);
+    }
+
+    ConstIterator cend() const {
+        return ConstIterator(nullptr);
     }
 
     void pushFront(const T& value) {
@@ -150,6 +237,59 @@ public:
         }
 
         return false;
+    }
+
+    Iterator insert(Iterator position, const T& value) {
+        if (position.node_ == head_) {
+            pushFront(value);
+            return begin();
+        }
+
+        ListNode<T>* current = head_;
+
+        while (current != nullptr && current->next_ != position.node_) {
+            current = current->next_;
+        }
+
+        if (current == nullptr) {
+            pushBack(value);
+            return Iterator(nullptr);
+        }
+
+        ListNode<T>* node = new ListNode<T>(value);
+        node->next_ = position.node_;
+        current->next_ = node;
+        size_++;
+
+        return Iterator(node);
+    }
+
+    Iterator find(const T& key) {
+        ListNode<T>* current = head_;
+
+        while (current != nullptr) {
+            if (current->data_ == key) {
+                return Iterator(current);
+            }
+
+            current = current->next_;
+        }
+
+        return end();
+    }
+
+    ConstIterator find(const T& key) const {
+        ListNode<T>* current = head_;
+
+        while (current != nullptr) {
+            if (current->data_ == key) {
+                return ConstIterator(current);
+            }
+
+            current = current->next_;
+        }
+
+        return end();
     }
 
     void popFront() {
@@ -237,6 +377,41 @@ public:
         return false;
     }
 
+    Iterator erase(Iterator position) {
+        if (position.node_ == nullptr) {
+            return end();
+        }
+
+        if (position.node_ == head_) {
+            popFront();
+            return begin();
+        }
+
+        ListNode<T>* current = head_;
+
+        while (current->next_ != position.node_) {
+            current = current->next_;
+        }
+
+        ListNode<T>* temp = current->next_;
+        current->next_ = temp->next_;
+
+        Iterator next(current->next_);
+
+        delete temp;
+        size_--;
+
+        return next;
+    }
+
+    Iterator erase(Iterator first, Iterator last) {
+        while (first != last) {
+            first = erase(first);
+        }
+
+        return last;
+    }
+
     T& getMin() {
         if (isEmpty()) {
             throw std::out_of_range("List is empty");
@@ -287,7 +462,7 @@ public:
         for (std::size_t i = 0; i < size_; i++) {
             ListNode<T>* current = head_;
 
-            while (current->next_ != nullptr) {
+            while (current != nullptr && current->next_ != nullptr) {
                 if (current->data_ > current->next_->data_) {
                     T temp = current->data_;
                     current->data_ = current->next_->data_;
@@ -311,6 +486,79 @@ public:
         }
 
         return current->data_;
+    }
+
+    const T& operator[](std::size_t index) const {
+        if (index >= size_) {
+            throw std::out_of_range("Wrong index");
+        }
+
+        ListNode<T>* current = head_;
+
+        for (std::size_t i = 0; i < index; i++) {
+            current = current->next_;
+        }
+
+        return current->data_;
+    }
+
+    bool operator==(const LinkedList& other) const {
+        if (size_ != other.size_) {
+            return false;
+        }
+
+        ListNode<T>* a = head_;
+        ListNode<T>* b = other.head_;
+
+        while (a != nullptr) {
+            if (a->data_ != b->data_) {
+                return false;
+            }
+
+            a = a->next_;
+            b = b->next_;
+        }
+
+        return true;
+    }
+
+    bool operator!=(const LinkedList& other) const {
+        return !(*this == other);
+    }
+
+    LinkedList operator+(const LinkedList& other) const {
+        LinkedList result(*this);
+
+        ListNode<T>* current = other.head_;
+
+        while (current != nullptr) {
+            result.pushBack(current->data_);
+            current = current->next_;
+        }
+
+        return result;
+    }
+
+    LinkedList& operator+=(const LinkedList& other) {
+        if (this == &other) {
+            LinkedList temp(other);
+            ListNode<T>* current = temp.head_;
+
+            while (current != nullptr) {
+                pushBack(current->data_);
+                current = current->next_;
+            }
+        }
+        else {
+            ListNode<T>* current = other.head_;
+
+            while (current != nullptr) {
+                pushBack(current->data_);
+                current = current->next_;
+            }
+        }
+
+        return *this;
     }
 
     friend std::ostream& operator<<(
