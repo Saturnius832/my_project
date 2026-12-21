@@ -1,7 +1,6 @@
 
 #include <iostream>
 #include "LinkedList.h"
-#include "ListNode.h"
 #include <locale.h>
 
 int main() {

@@ -1,16 +1,24 @@
-
 #ifndef LINKEDLIST_H
 #define LINKEDLIST_H
 
 #include <iostream>
 #include <stdexcept>
 #include <cstddef>
-#include "ListNode.h"
 
 template <class T>
 class LinkedList {
 private:
-    ListNode<T>* head_;
+    class ListNode {
+    public:
+        T data_;
+        ListNode* next_;
+
+        ListNode(const T& data)
+            : data_(data), next_(nullptr) {
+        }
+    };
+
+    ListNode* head_;
     std::size_t size_;
 
 public:
@@ -19,10 +27,10 @@ public:
 
     class Iterator {
     private:
-        ListNode<T>* node_;
+        ListNode* node_;
 
     public:
-        Iterator(ListNode<T>* node = nullptr) : node_(node) {}
+        Iterator(ListNode* node = nullptr) : node_(node) {}
 
         T& operator*() {
             return node_->data_;
@@ -47,10 +55,10 @@ public:
 
     class ConstIterator {
     private:
-        const ListNode<T>* node_;
+        const ListNode* node_;
 
     public:
-        ConstIterator(const ListNode<T>* node = nullptr)
+        ConstIterator(const ListNode* node = nullptr)
             : node_(node) {
         }
 
@@ -100,7 +108,7 @@ public:
     LinkedList(const LinkedList& other)
         : head_(nullptr), size_(0) {
         try {
-            for (ListNode<T>* current = other.head_;
+            for (ListNode* current = other.head_;
                 current != nullptr;
                 current = current->next_) {
                 pushBack(current->data_);
@@ -174,20 +182,20 @@ public:
     }
 
     void pushFront(const T& value) {
-        ListNode<T>* node = new ListNode<T>(value);
+        ListNode* node = new ListNode(value);
         node->next_ = head_;
         head_ = node;
         size_++;
     }
 
     void pushBack(const T& value) {
-        ListNode<T>* node = new ListNode<T>(value);
+        ListNode* node = new ListNode(value);
 
         if (head_ == nullptr) {
             head_ = node;
         }
         else {
-            ListNode<T>* current = head_;
+            ListNode* current = head_;
 
             while (current->next_ != nullptr) {
                 current = current->next_;
@@ -209,24 +217,24 @@ public:
             return;
         }
 
-        ListNode<T>* current = head_;
+        ListNode* current = head_;
 
         for (std::size_t i = 0; i < index - 1; i++) {
             current = current->next_;
         }
 
-        ListNode<T>* node = new ListNode<T>(value);
+        ListNode* node = new ListNode(value);
         node->next_ = current->next_;
         current->next_ = node;
         size_++;
     }
 
     bool insertAfter(const T& key, const T& value) {
-        ListNode<T>* current = head_;
+        ListNode* current = head_;
 
         while (current != nullptr) {
             if (current->data_ == key) {
-                ListNode<T>* node = new ListNode<T>(value);
+                ListNode* node = new ListNode(value);
                 node->next_ = current->next_;
                 current->next_ = node;
                 size_++;
@@ -245,7 +253,7 @@ public:
             return begin();
         }
 
-        ListNode<T>* current = head_;
+        ListNode* current = head_;
 
         while (current != nullptr && current->next_ != position.node_) {
             current = current->next_;
@@ -256,7 +264,7 @@ public:
             return Iterator(nullptr);
         }
 
-        ListNode<T>* node = new ListNode<T>(value);
+        ListNode* node = new ListNode(value);
         node->next_ = position.node_;
         current->next_ = node;
         size_++;
@@ -265,7 +273,7 @@ public:
     }
 
     Iterator find(const T& key) {
-        ListNode<T>* current = head_;
+        ListNode* current = head_;
 
         while (current != nullptr) {
             if (current->data_ == key) {
@@ -279,7 +287,7 @@ public:
     }
 
     ConstIterator find(const T& key) const {
-        ListNode<T>* current = head_;
+        ListNode* current = head_;
 
         while (current != nullptr) {
             if (current->data_ == key) {
@@ -297,7 +305,7 @@ public:
             throw std::out_of_range("List is empty");
         }
 
-        ListNode<T>* temp = head_;
+        ListNode* temp = head_;
         head_ = head_->next_;
         delete temp;
         size_--;
@@ -313,7 +321,7 @@ public:
             head_ = nullptr;
         }
         else {
-            ListNode<T>* current = head_;
+            ListNode* current = head_;
 
             while (current->next_->next_ != nullptr) {
                 current = current->next_;
@@ -336,13 +344,13 @@ public:
             return;
         }
 
-        ListNode<T>* current = head_;
+        ListNode* current = head_;
 
         for (std::size_t i = 0; i < index - 1; i++) {
             current = current->next_;
         }
 
-        ListNode<T>* temp = current->next_;
+        ListNode* temp = current->next_;
         current->next_ = temp->next_;
 
         delete temp;
@@ -359,11 +367,11 @@ public:
             return true;
         }
 
-        ListNode<T>* current = head_;
+        ListNode* current = head_;
 
         while (current->next_ != nullptr) {
             if (current->next_->data_ == key) {
-                ListNode<T>* temp = current->next_;
+                ListNode* temp = current->next_;
                 current->next_ = temp->next_;
 
                 delete temp;
@@ -387,13 +395,13 @@ public:
             return begin();
         }
 
-        ListNode<T>* current = head_;
+        ListNode* current = head_;
 
         while (current->next_ != position.node_) {
             current = current->next_;
         }
 
-        ListNode<T>* temp = current->next_;
+        ListNode* temp = current->next_;
         current->next_ = temp->next_;
 
         Iterator next(current->next_);
@@ -418,7 +426,7 @@ public:
         }
 
         T* result = &head_->data_;
-        ListNode<T>* current = head_;
+        ListNode* current = head_;
 
         while (current != nullptr) {
             if (current->data_ < *result) {
@@ -436,7 +444,7 @@ public:
         }
 
         T* result = &head_->data_;
-        ListNode<T>* current = head_;
+        ListNode* current = head_;
 
         while (current != nullptr) {
             if (*result < current->data_) {
@@ -450,7 +458,7 @@ public:
 
     void clear() noexcept {
         while (head_ != nullptr) {
-            ListNode<T>* temp = head_;
+            ListNode* temp = head_;
             head_ = head_->next_;
             delete temp;
         }
@@ -460,7 +468,7 @@ public:
 
     void sort() {
         for (std::size_t i = 0; i < size_; i++) {
-            ListNode<T>* current = head_;
+            ListNode* current = head_;
 
             while (current != nullptr && current->next_ != nullptr) {
                 if (current->data_ > current->next_->data_) {
@@ -479,7 +487,7 @@ public:
             throw std::out_of_range("Wrong index");
         }
 
-        ListNode<T>* current = head_;
+        ListNode* current = head_;
 
         for (std::size_t i = 0; i < index; i++) {
             current = current->next_;
@@ -493,7 +501,7 @@ public:
             throw std::out_of_range("Wrong index");
         }
 
-        ListNode<T>* current = head_;
+        ListNode* current = head_;
 
         for (std::size_t i = 0; i < index; i++) {
             current = current->next_;
@@ -507,8 +515,8 @@ public:
             return false;
         }
 
-        ListNode<T>* a = head_;
-        ListNode<T>* b = other.head_;
+        ListNode* a = head_;
+        ListNode* b = other.head_;
 
         while (a != nullptr) {
             if (a->data_ != b->data_) {
@@ -529,7 +537,7 @@ public:
     LinkedList operator+(const LinkedList& other) const {
         LinkedList result(*this);
 
-        ListNode<T>* current = other.head_;
+        ListNode* current = other.head_;
 
         while (current != nullptr) {
             result.pushBack(current->data_);
@@ -542,7 +550,7 @@ public:
     LinkedList& operator+=(const LinkedList& other) {
         if (this == &other) {
             LinkedList temp(other);
-            ListNode<T>* current = temp.head_;
+            ListNode* current = temp.head_;
 
             while (current != nullptr) {
                 pushBack(current->data_);
@@ -550,7 +558,7 @@ public:
             }
         }
         else {
-            ListNode<T>* current = other.head_;
+            ListNode* current = other.head_;
 
             while (current != nullptr) {
                 pushBack(current->data_);
@@ -563,7 +571,7 @@ public:
 
     friend std::ostream& operator<<(
         std::ostream& out, const LinkedList& list) {
-        ListNode<T>* current = list.head_;
+        ListNode* current = list.head_;
 
         out << "[";
 
@@ -606,7 +614,7 @@ public:
     }
 
     void swap(LinkedList& other) noexcept {
-        ListNode<T>* tempHead = head_;
+        ListNode* tempHead = head_;
         head_ = other.head_;
         other.head_ = tempHead;
 
